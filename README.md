@@ -28,8 +28,8 @@ A aplicação conta com:
 
 ## Tecnologias utilizadas
 
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript Vanilla
 - `localStorage`
 - Layout responsivo com Flexbox e Grid
@@ -39,7 +39,7 @@ A aplicação conta com:
 ## Estrutura do projeto
 
 ```text
-Teste de software/
+NeoMarket/
 ├── index.html
 ├── styles.css
 ├── script.js
@@ -109,17 +109,6 @@ Como este é um projeto estático, você pode abrir o arquivo `index.html` diret
 ### Opção 2: Servidor local simples
 
 Se preferir usar um servidor local, você pode instalar e executar uma extensão como Live Server no VS Code ou servir a pasta com qualquer servidor HTTP simples.
-
-## Publicação no GitHub Pages
-
-Após enviar o projeto para um repositório no GitHub:
-
-1. Abra o repositório no GitHub.
-2. Vá em **Settings**.
-3. Acesse **Pages**.
-4. Em **Build and deployment**, selecione a branch principal (`main` ou `master`).
-5. Escolha a raiz do projeto como pasta de publicação.
-6. Salve as alterações.
 
 ## Observações importantes
 
