@@ -61,17 +61,39 @@ const products = [
   },
 ];
 
+function logFunctionalTest(action, details = {}) {
+  const timestamp = new Date().toISOString();
+  console.log('[NeoMarket][Teste Funcional]', {
+    timestamp,
+    action,
+    ...details,
+  });
+}
+
 function readUsers() {
   try {
     const raw = localStorage.getItem(storageKeys.users);
-    return raw ? JSON.parse(raw) : [];
+    const users = raw ? JSON.parse(raw) : [];
+    logFunctionalTest('Leitura de usuários no localStorage', {
+      storageKey: storageKeys.users,
+      totalUsers: users.length,
+    });
+    return users;
   } catch {
+    logFunctionalTest('Erro ao ler usuários no localStorage', {
+      storageKey: storageKeys.users,
+      result: 'Lista vazia retornada',
+    });
     return [];
   }
 }
 
 function writeUsers(users) {
   localStorage.setItem(storageKeys.users, JSON.stringify(users));
+  logFunctionalTest('Usuários gravados no localStorage', {
+    storageKey: storageKeys.users,
+    totalUsers: users.length,
+  });
 }
 
 function ensureSeedUser() {
@@ -81,12 +103,28 @@ function ensureSeedUser() {
   if (!alreadySeeded) {
     users.push(fallbackUser);
     writeUsers(users);
+    logFunctionalTest('Usuário padrão criado para testes', {
+      email: fallbackUser.email,
+      name: fallbackUser.name,
+    });
+  } else {
+    logFunctionalTest('Usuário padrão já disponível para testes', {
+      email: fallbackUser.email,
+      name: fallbackUser.name,
+    });
   }
 }
 
 function setMessage(text, type = '') {
   messageBox.textContent = text;
   messageBox.className = `message${type ? ` is-${type}` : ''}`;
+
+  if (text) {
+    logFunctionalTest('Mensagem exibida na interface', {
+      message: text,
+      type: type || 'default',
+    });
+  }
 }
 
 function setAuthMode(mode) {
@@ -98,6 +136,10 @@ function setAuthMode(mode) {
     ? 'Use as credenciais simuladas ou cadastre uma nova conta para testar o fluxo.'
     : `Preencha os campos abaixo para criar seu acesso na aplicação. E-mails de teste: ${testEmails.join(' e ')}.`;
   setMessage('');
+  logFunctionalTest('Modo de autenticação alterado', {
+    mode,
+    activeForm: isLogin ? 'login-form' : 'register-form',
+  });
 }
 
 function showView(view) {
@@ -105,6 +147,9 @@ function showView(view) {
   authPanel.hidden = isHome;
   homePanel.hidden = !isHome;
   document.body.classList.toggle('home-view', isHome);
+  logFunctionalTest('Tela exibida ao usuário', {
+    view,
+  });
 }
 
 function normalizeEmail(email) {
@@ -125,11 +170,20 @@ function openSession(user) {
     email: user.email,
   }));
   welcomeTitle.textContent = `Olá, ${user.name}`;
+  logFunctionalTest('Sessão aberta com sucesso', {
+    storageKey: storageKeys.session,
+    email: user.email,
+    name: user.name,
+    welcomeMessage: welcomeTitle.textContent,
+  });
   showView('home');
 }
 
 function closeSession() {
   localStorage.removeItem(storageKeys.session);
+  logFunctionalTest('Sessão encerrada pelo usuário', {
+    storageKey: storageKeys.session,
+  });
   showView('auth');
   setAuthMode('login');
   setMessage('Sessão encerrada com sucesso.', 'success');
@@ -156,8 +210,18 @@ function renderProducts() {
     )
     .join('');
 
-  productsGrid.querySelectorAll('.product-action').forEach((button) => {
+  logFunctionalTest('Produtos renderizados na home', {
+    totalProducts: products.length,
+    products: products.map((product) => `${product.name} - ${product.price}`),
+  });
+
+  productsGrid.querySelectorAll('.product-action').forEach((button, index) => {
     button.addEventListener('click', () => {
+      const product = products[index];
+      logFunctionalTest('Compra simulada acionada', {
+        product: product.name,
+        price: product.price,
+      });
       setMessage('Compra simulada com sucesso. Produto adicionado apenas para demonstração.', 'success');
     });
   });
@@ -168,6 +232,9 @@ function updatePasswordToggle(button) {
   const input = document.getElementById(targetId);
 
   if (!input) {
+    logFunctionalTest('Campo de senha não encontrado para alternância de visibilidade', {
+      targetId,
+    });
     return;
   }
 
@@ -177,6 +244,10 @@ function updatePasswordToggle(button) {
   button.setAttribute('aria-label', isVisible ? 'Mostrar senha' : 'Ocultar senha');
   button.setAttribute('aria-pressed', String(!isVisible));
   button.classList.toggle('is-visible', !isVisible);
+  logFunctionalTest('Visibilidade de senha alterada', {
+    targetId,
+    visible: !isVisible,
+  });
 }
 
 passwordToggleButtons.forEach((button) => {
@@ -189,12 +260,24 @@ loginForm.addEventListener('submit', (event) => {
   const email = normalizeEmail(document.getElementById('login-email').value);
   const password = document.getElementById('login-password').value;
 
+  logFunctionalTest('Tentativa de login iniciada', {
+    email,
+    hasPassword: Boolean(password),
+  });
+
   if (!email || !password) {
+    logFunctionalTest('Login bloqueado por campos obrigatórios não preenchidos', {
+      emailFilled: Boolean(email),
+      passwordFilled: Boolean(password),
+    });
     setMessage('Preencha e-mail e senha para continuar.', 'error');
     return;
   }
 
   if (!isValidEmail(email)) {
+    logFunctionalTest('Login bloqueado por e-mail inválido', {
+      email,
+    });
     setMessage('os dados preenchidos estão incorretos.', 'error');
     return;
   }
@@ -203,10 +286,17 @@ loginForm.addEventListener('submit', (event) => {
   const matchedUser = users.find((user) => normalizeEmail(user.email) === email && user.password === password);
 
   if (!matchedUser) {
+    logFunctionalTest('Login bloqueado por credenciais inválidas', {
+      email,
+    });
     setMessage('os dados preenchidos estão incorretos.', 'error');
     return;
   }
 
+  logFunctionalTest('Login validado com sucesso', {
+    email: matchedUser.email,
+    name: matchedUser.name,
+  });
   setMessage('Login realizado com sucesso.', 'success');
   openSession(matchedUser);
 });
@@ -219,22 +309,45 @@ registerForm.addEventListener('submit', (event) => {
   const password = document.getElementById('register-password').value;
   const confirmPassword = document.getElementById('register-confirm-password').value;
 
+  logFunctionalTest('Tentativa de cadastro iniciada', {
+    name,
+    email,
+    hasPassword: Boolean(password),
+    hasConfirmPassword: Boolean(confirmPassword),
+  });
+
   if (!name || !email || !password || !confirmPassword) {
+    logFunctionalTest('Cadastro bloqueado por campos obrigatórios não preenchidos', {
+      nameFilled: Boolean(name),
+      emailFilled: Boolean(email),
+      passwordFilled: Boolean(password),
+      confirmPasswordFilled: Boolean(confirmPassword),
+    });
     setMessage('Preencha todos os campos do cadastro.', 'error');
     return;
   }
 
   if (!isValidEmail(email)) {
+    logFunctionalTest('Cadastro bloqueado por e-mail inválido', {
+      email,
+    });
     setMessage('Informe um e-mail válido para cadastrar.', 'error');
     return;
   }
 
   if (!isStrongPassword(password)) {
+    logFunctionalTest('Cadastro bloqueado por senha fraca', {
+      email,
+      passwordRules: 'mínimo 8 caracteres, letra maiúscula, letra minúscula, número e símbolo',
+    });
     setMessage('Crie uma senha forte com letras maiúsculas, minúsculas, números e símbolos.', 'error');
     return;
   }
 
   if (password !== confirmPassword) {
+    logFunctionalTest('Cadastro bloqueado por senhas diferentes', {
+      email,
+    });
     setMessage('As senhas não coincidem.', 'error');
     return;
   }
@@ -242,6 +355,9 @@ registerForm.addEventListener('submit', (event) => {
   const users = readUsers();
 
   if (users.some((user) => normalizeEmail(user.email) === email)) {
+    logFunctionalTest('Cadastro bloqueado por e-mail já cadastrado', {
+      email,
+    });
     setMessage('Esse e-mail já está cadastrado.', 'error');
     return;
   }
@@ -249,6 +365,11 @@ registerForm.addEventListener('submit', (event) => {
   const newUser = { name, email, password };
   users.push(newUser);
   writeUsers(users);
+
+  logFunctionalTest('Cadastro realizado com sucesso', {
+    name,
+    email,
+  });
 
   registerForm.reset();
   setAuthMode('login');
@@ -260,6 +381,10 @@ showLoginButton.addEventListener('click', () => setAuthMode('login'));
 logoutButton.addEventListener('click', closeSession);
 
 document.addEventListener('DOMContentLoaded', () => {
+  logFunctionalTest('Aplicação carregada no navegador', {
+    pageTitle: document.title,
+  });
+
   ensureSeedUser();
   renderProducts();
   setAuthMode('login');
@@ -271,10 +396,23 @@ document.addEventListener('DOMContentLoaded', () => {
       const session = JSON.parse(sessionRaw);
       if (session?.name && session?.email) {
         welcomeTitle.textContent = `Olá, ${session.name}`;
+        logFunctionalTest('Sessão existente restaurada', {
+          storageKey: storageKeys.session,
+          email: session.email,
+          name: session.name,
+          welcomeMessage: welcomeTitle.textContent,
+        });
         showView('home');
       }
     } catch {
       localStorage.removeItem(storageKeys.session);
+      logFunctionalTest('Sessão inválida removida do localStorage', {
+        storageKey: storageKeys.session,
+      });
     }
+  } else {
+    logFunctionalTest('Nenhuma sessão ativa encontrada', {
+      storageKey: storageKeys.session,
+    });
   }
 });
