@@ -3,7 +3,7 @@
 ## 1. Identificação
 
 - **Disciplina:** Teste de Software
-- **Turma:** [PREENCHER AQUI]
+- **Turma:** Análise e Desenvolvimento de Sistemas - 4º Semestre - Turma B - Matutino
 - **Grupo:** Grupo 5
 - **Integrantes:** Murilo Souza, João Paulo Nunes e Victor de Castro
 - **Tipo de Teste:** Teste Funcional
