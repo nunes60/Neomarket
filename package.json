@@ -1,0 +1,31 @@
+{
+  "name": "neomarket",
+  "version": "1.0.0",
+  "description": "Aplicação web em formato de Single Page Application (SPA) desenvolvida com HTML, CSS e JavaScript puro. O projeto simula um fluxo completo de autenticação com telas de login, cadastro e home, além de uma vitrine de produtos fictícios com visual dark mode e efeito glassmorphism.",
+  "main": "script.js",
+  "scripts": {
+    "start": "http-server . -p 4173 -c-1 --silent",
+    "test": "playwright test",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:debug": "playwright test --debug",
+    "test:e2e:report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nunes60/Neomarket.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/nunes60/Neomarket/issues"
+  },
+  "homepage": "https://github.com/nunes60/Neomarket#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "http-server": "^14.1.1"
+  }
+}

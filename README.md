@@ -110,6 +110,41 @@ Como este é um projeto estático, você pode abrir o arquivo `index.html` diret
 
 Se preferir usar um servidor local, você pode instalar e executar uma extensão como Live Server no VS Code ou servir a pasta com qualquer servidor HTTP simples.
 
+## Testes automatizados com Playwright
+
+O projeto agora possui uma configuracao pronta de testes end-to-end com Playwright.
+
+### Instalar dependencias
+
+```bash
+npm install
+npx playwright install
+```
+
+### Executar os testes
+
+```bash
+npm test
+```
+
+### Modos uteis
+
+```bash
+npm run test:e2e:headed
+npm run test:e2e:ui
+npm run test:e2e:debug
+```
+
+Os testes sobem automaticamente um servidor local em `http://127.0.0.1:4173` durante a execucao.
+
+### Cenarios automatizados
+
+- Login com usuario padrao
+- Login com senha invalida
+- Cadastro com dados validos seguido de login
+- Bloqueio de cadastro com senha fraca
+- Compra simulada e logout
+
 ## Observações importantes
 
 - O cadastro e o login são simulados no front-end.
